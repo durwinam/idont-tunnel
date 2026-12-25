@@ -138,85 +138,85 @@ bash <(curl -fsSL https://raw.githubusercontent.com/durwinam/idont-tunnel/main/i
 ### مشاهده وضعیت
 
 ```bash
-idont-tunnel status
+idonttunnel status
 ```
 
 ### بررسی سلامت تونل
 
 ```bash
-idont-tunnel doctor
+idonttunnel doctor
 ```
 
 ### نمایش لینک اتصال
 
 ```bash
-idont-tunnel link
+idonttunnel link
 ```
 
 ### مشاهده لاگ‌ها
 
 ```bash
-idont-tunnel logs
+idonttunnel logs
 ```
 
 ### مشاهده زنده لاگ‌ها
 
 ```bash
-idont-tunnel logs -f
+idonttunnel logs -f
 ```
 
 ### راه‌اندازی مجدد سرویس
 
 ```bash
-idont-tunnel restart
+idonttunnel restart
 ```
 
 ### افزودن Forward Port
 
 ```bash
-idont-tunnel add-forward 8443
+idonttunnel add-forward 8443
 ```
 
 یا با نام اختصاصی:
 
 ```bash
-idont-tunnel add-forward 8443:mtproto
+idonttunnel add-forward 8443:mtproto
 ```
 
 ### حذف Forward Port
 
 ```bash
-idont-tunnel remove-forward 8443
+idonttunnel remove-forward 8443
 ```
 
 ### به‌روزرسانی موتور Rathole
 
 ```bash
-idont-tunnel update
+idonttunnel update-core
 ```
 
 ### به‌روزرسانی اسکریپت
 
 ```bash
-idont-tunnel self-update
+idonttunnel update
 ```
 
 ### منوی مدیریت تعاملی
 
 ```bash
-idont-tunnel menu
+idonttunnel menu
 ```
 
 ### حذف تونل
 
 ```bash
-idont-tunnel uninstall
+idonttunnel uninstall
 ```
 
 برای حذف کامل تنظیمات:
 
 ```bash
-idont-tunnel uninstall --purge
+idonttunnel uninstall --purge
 ```
 
 ## 🔐 امنیت
@@ -234,13 +234,13 @@ idont-tunnel uninstall --purge
 اگر تونل برقرار نشد، ابتدا دستور زیر را اجرا کنید:
 
 ```bash
-idont-tunnel doctor
+idonttunnel doctor
 ```
 
 سپس وضعیت سرویس را بررسی کنید:
 
 ```bash
-idont-tunnel status
+idonttunnel status
 ```
 
 برای مشاهده خطاهای سرویس:

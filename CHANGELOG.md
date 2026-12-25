@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.2
+- Menu with Setup Iran / Setup kharej, and `idonttunnel` command (`idont-tunnel` still works).
+- `idonttunnel update` follows the repo version and latest release tag. rathole update is now `update-core`.
+- Fix: reinstall while running, half-installed state on bad forward, watchdog not removed.
+- Stronger tuning, `optimize` command, better install behaviour on Iran servers.
+
 ## 1.2.1
 - Fix: download no longer leaks a RETURN trap that broke later steps under `set -u`.
 - Fix: /etc/idont-tunnel is now readable by the service user (service could not read its config).
