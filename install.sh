@@ -6,7 +6,7 @@
 # Repo: https://github.com/durwinam/idont-tunnel
 set -Eeuo pipefail
 
-ITUN_VERSION="1.2.2"
+ITUN_VERSION="1.2.3"
 REPO="${ITUN_REPO:-durwinam/idont-tunnel}"
 RATHOLE_VERSION="${ITUN_RATHOLE_VERSION:-v0.5.0}"
 SCRIPT_URL="${ITUN_SCRIPT_URL:-https://raw.githubusercontent.com/durwinam/idont-tunnel/main/install.sh}"   # CLI self-install / self-update
@@ -221,7 +221,7 @@ cmd_watchdog() { load_state; use_systemd || return 0
 svc_restart() { use_systemd || return 0; systemctl daemon-reload; if [[ -f "$KCFG" && ! -f "$STATE" ]]; then systemctl restart idont-tunnel-client; return; fi; systemctl enable --now idont-tunnel >/dev/null 2>&1 || true; systemctl restart idont-tunnel; }
 
 make_link() { load_state
-  printf 'idont-tunnel://v1/%s' "$(printf '{"v":1,"engine":"rathole","host":"%s","port":%s,"token":"%s","pubkey":"%s"}' "$HOST" "$TUNNEL_PORT" "$TOKEN" "$PUB" | b64url)"; }
+  printf 'idont-tunnel://v1/%s' "$(printf '{"v":1,"engine":"rathole","host":"%s","port":%s,"token":"%s","pubkey":"%s","forwards":"%s"}' "$HOST" "$TUNNEL_PORT" "$TOKEN" "$PUB" "$(awk '{printf "%s%s:%s",s,$2,$1; s=" "}' "$FWD")" | b64url)"; }
 
 print_summary() { load_state
   echo; log "Tunnel is ready. Paste this link into IDONT-PANEL > Proxy > Tunnel:"
@@ -390,6 +390,7 @@ cmd_setup_kharej() { need_root; local link="" fwds=() x
   [[ ! -f "$STATE" ]] || die "this server is set up as iran; uninstall --purge first"
   [[ -n "$link" ]] || ask link "Tunnel link from the Iran server"
   [[ "$link" == idont-tunnel://v1/* ]] || die "invalid tunnel link"
+  if [[ ${#fwds[@]} -eq 0 ]]; then x="$(json_field "$(b64url_decode "${link#idont-tunnel://v1/}")" forwards)"; [[ -z "$x" ]] || { read -r -a fwds <<<"$x"; log "forwards from link: $x"; }; fi
   if [[ ${#fwds[@]} -eq 0 ]]; then ask x "Forward port(s) on the Iran server, space separated (PORT or PORT:NAME, same as there)" "443"; read -r -a fwds <<<"$x"; fi
   local svcs=() target
   for x in "${fwds[@]}"; do parse_forward "$x"; ask target "Local address on THIS server for $F_NAME" "127.0.0.1:$F_PORT"; svcs+=(--service "$F_NAME=$target"); done
@@ -401,8 +402,18 @@ cmd_setup_kharej() { need_root; local link="" fwds=() x
   write_unit; sed -e "s|^ExecStart=.*|ExecStart=$BIN $KCFG|" -e 's|(Iran side)|(kharej side)|' "$UNIT" >"$KUNIT"; rm -f "$UNIT"
   tune_kernel; install_cli
   if use_systemd; then systemctl daemon-reload; systemctl enable idont-tunnel-client >/dev/null 2>&1; systemctl restart idont-tunnel-client; sleep 1
-    systemctl is-active --quiet idont-tunnel-client || die "service failed to start: journalctl -u idont-tunnel-client -n 30"; fi
-  log "kharej side is ready. Check with: idonttunnel status"; }
+    systemctl is-active --quiet idont-tunnel-client || die "service failed to start: journalctl -u idont-tunnel-client -n 30"
+    local i; for i in 1 2 3 4 5 6 7 8 9 10; do
+      if journalctl -u idont-tunnel-client --since "-20s" --no-pager 2>/dev/null | grep "Control channel established" >/dev/null; then log "tunnel is connected to the Iran server"; return 0; fi; sleep 1; done
+    warn "service is running but the tunnel is not connected yet. Check the link and that the Iran tunnel port is open: idonttunnel logs"; return 0; fi
+  log "kharej side is configured. Check with: idonttunnel status"; }
+
+cmd_wizard() { need_root; install_cli
+  if [[ -f "$STATE" || -f "$KCFG" ]]; then cmd_menu; return; fi
+  log "idonttunnel command installed. What is this server?"
+  printf '   1) Iran    (create the tunnel)\n   2) Kharej  (connect with the Iran link)\n   0) Later   (run: sudo idonttunnel)\n'
+  local r=""; ask r "Choose" ""
+  case "$r" in 1) cmd_install;; 2) cmd_setup_kharej;; *) log "run 'sudo idonttunnel' whenever you are ready";; esac; }
 
 ver_gt() { [[ "$1" != "$2" && "$(printf '%s\n%s\n' "$1" "$2" | sort -V | tail -1)" == "$1" ]]; }
 script_version() { sed -n 's/^ITUN_VERSION="\([0-9.]*\)".*/\1/p' | head -1; }
@@ -440,7 +451,7 @@ USAGE
 }
 
 case "${1:-}" in
-  install)        shift; cmd_install "$@";;
+  install)        shift; if [[ $# -eq 0 && -r /dev/tty ]]; then cmd_wizard; else cmd_install "$@"; fi;;
   add-forward)    shift; cmd_add_forward "$@";;
   remove-forward) shift; cmd_remove_forward "$@";;
   link)           need_root; make_link; echo;;
@@ -459,6 +470,6 @@ case "${1:-}" in
   optimize)       cmd_optimize;;
   uninstall)      shift; cmd_uninstall "$@";;
   -h|--help|help) usage;;
-  "")             if [[ -r /dev/tty ]]; then cmd_menu; else usage; fi;;
+  "")             if [[ -r /dev/tty ]]; then cmd_wizard; else usage; fi;;
   *)              usage; exit 1;;
 esac
