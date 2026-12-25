@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Version-1.2.1-00bcd4?style=for-the-badge" />
+  <img src="https://img.shields.io/badge/Version-1.2.2-00bcd4?style=for-the-badge" />
   <img src="https://img.shields.io/badge/Linux-Supported-4caf50?style=for-the-badge&logo=linux" />
   <img src="https://img.shields.io/badge/Engine-Rathole-blue?style=for-the-badge" />
   <img src="https://img.shields.io/badge/Encryption-Noise-purple?style=for-the-badge" />
